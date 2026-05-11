@@ -110,6 +110,29 @@
         border-radius: 6px;
         display: none;
       }
+
+      .loader {
+        width: 16px;
+        height: 16px;
+        border: 2px solid white;
+        border-top: 2px solid transparent;
+        border-radius: 50%;
+        display: inline-block;
+        animation: spin 0.7s linear infinite;
+        color: greenyellow;
+        font-weight: bolder;
+      }
+
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
     </style>
   </head>
   <body>
@@ -121,7 +144,7 @@
 
         <input type="file" id="image" />
 
-        <button onclick="uploadImage()">Upload Image</button>
+        <button id="uploadBtn" onclick="uploadImage()">Upload Image</button>
       </div>
 
       <div class="upload-box">
@@ -133,7 +156,7 @@
           placeholder="Enter Password"
         />
 
-        <button onclick="checkPassword()">Unlock Images</button>
+        <button id="uploadBtn" onclick="checkPassword()">Unlock Images</button>
       </div>
 
       <div class="images" id="images" style="display: none"></div>
@@ -164,6 +187,8 @@
       // Upload Image
       // =========================
       async function uploadImage() {
+        const btn = document.getElementById("uploadBtn");
+
         const title = document.getElementById("title").value;
         const image = document.getElementById("image").files[0];
 
@@ -177,6 +202,9 @@
         formData.append("image", image);
 
         try {
+          btn.disabled = true;
+          btn.innerHTML = `<span class="loader">Uploading..</span>`;
+
           const response = await fetch(`${API}/upload`, {
             method: "POST",
             body: formData,
@@ -196,8 +224,15 @@
           }
         } catch (error) {
           console.log(error);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `Upload Image`;
         }
       }
+
+      const imagesDiv = document.getElementById("images");
+
+      imagesDiv.innerHTML = `<div style="text-align:center;width:100%;">Loading Images...</div>`;
 
       // =========================
       // Get All Images
@@ -241,12 +276,7 @@
                     Download
                   </button>
 
-                  <button 
-                    class="delete-btn"
-                    onclick="deleteImage('${item._id}')"
-                  >
-                    Delete
-                  </button>
+                  <button class="delete-btn"onclick="deleteImage('${item._id}', this)"> Delete </button>
 
                 </div>
 
@@ -294,12 +324,15 @@
       // =========================
       // Delete Image
       // =========================
-      async function deleteImage(id) {
+      async function deleteImage(id, btn) {
         const confirmDelete = confirm("Delete this image ?");
 
         if (!confirmDelete) return;
 
         try {
+          btn.disabled = true;
+          btn.innerHTML = `<span class="loader"> Deleting ... </span>`;
+
           const response = await fetch(`${API}/${id}`, {
             method: "DELETE",
           });
@@ -313,6 +346,9 @@
           }
         } catch (error) {
           console.log(error);
+
+          btn.disabled = false;
+          btn.innerHTML = `Delete`;
         }
       }
 

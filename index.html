@@ -1,218 +1,219 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Image Upload App</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image Upload App</title>
 
-  <style>
-    *{
-      margin:0;
-      padding:0;
-      box-sizing:border-box;
-      font-family: Arial, Helvetica, sans-serif;
-    }
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
 
-    body{
-      background:#f5f5f5;
-      padding:30px;
-    }
+      body {
+        background: #f5f5f5;
+        padding: 30px;
+      }
 
-    .container{
-      max-width:1200px;
-      margin:auto;
-    }
+      .container {
+        max-width: 1200px;
+        margin: auto;
+      }
 
-    .upload-box{
-      background:#fff;
-      padding:20px;
-      border-radius:10px;
-      box-shadow:0 0 10px rgba(0,0,0,0.1);
-      margin-bottom:30px;
-    }
+      .upload-box {
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+      }
 
-    h1{
-      margin-bottom:20px;
-    }
+      h1 {
+        margin-bottom: 20px;
+      }
 
-    input{
-      width:100%;
-      padding:12px;
-      margin-bottom:15px;
-      border:1px solid #ddd;
-      border-radius:6px;
-    }
+      input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+      }
 
-    button{
-      padding:12px 20px;
-      border:none;
-      background:black;
-      color:white;
-      border-radius:6px;
-      cursor:pointer;
-    }
+      button {
+        padding: 12px 20px;
+        border: none;
+        background: black;
+        color: white;
+        border-radius: 6px;
+        cursor: pointer;
+      }
 
-    .images{
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
-      gap:20px;
-    }
+      .images {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+      }
 
-    .card{
-      background:white;
-      border-radius:10px;
-      overflow:hidden;
-      box-shadow:0 0 10px rgba(0,0,0,0.1);
-    }
+      .card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
 
-    .card img{
-      width:100%;
-      height:220px;
-      object-fit:cover;
-      cursor:pointer;
-    }
+      .card img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        cursor: pointer;
+      }
 
-    .content{
-      padding:15px;
-    }
+      .content {
+        padding: 15px;
+      }
 
-    .title{
-      font-size:18px;
-      margin-bottom:10px;
-      font-weight:bold;
-    }
+      .title {
+        font-size: 18px;
+        margin-bottom: 10px;
+        font-weight: bold;
+      }
 
-    .downloads{
-      margin-bottom:10px;
-      color:#555;
-    }
+      .downloads {
+        margin-bottom: 10px;
+        color: #555;
+      }
 
-    .actions{
-      display:flex;
-      gap:10px;
-    }
+      .actions {
+        display: flex;
+        gap: 10px;
+      }
 
-    .delete-btn{
-      background:red;
-    }
+      .delete-btn {
+        background: red;
+      }
 
-    .download-btn{
-      background:green;
-    }
+      .download-btn {
+        background: green;
+      }
 
-    .copied{
-      position:fixed;
-      top:20px;
-      right:20px;
-      background:black;
-      color:white;
-      padding:10px 15px;
-      border-radius:6px;
-      display:none;
-    }
-  </style>
-</head>
-<body>
+      .copied {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: black;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 6px;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="upload-box">
+        <h1></h1>
 
-  <div class="container">
+        <input type="text" id="title" placeholder="Enter image title" />
 
-    <div class="upload-box">
-      <h1>Image Upload By Abhay</h1>
+        <input type="file" id="image" />
 
-      <input type="text" id="title" placeholder="Enter image title" />
+        <button onclick="uploadImage()">Upload Image</button>
+      </div>
 
-      <input type="file" id="image" />
+      <div class="upload-box">
+        <h2 style="margin-bottom: 15px">Enter Access Password</h2>
 
-      <button onclick="uploadImage()">Upload Image</button>
+        <input
+          type="password"
+          id="accessPassword"
+          placeholder="Enter Password"
+        />
+
+        <button onclick="checkPassword()">Unlock Images</button>
+      </div>
+
+      <div class="images" id="images" style="display: none"></div>
     </div>
 
-    <div class="images" id="images"></div>
-  </div>
+    <div class="copied" id="copied">URL Copied</div>
 
-  <div class="copied" id="copied">
-    URL Copied
-  </div>
+    <script>
+      const API = "https://image-url-3vpe.onrender.com/api/images";
+      // const API = "http://localhost:5600/api/images";
+      const FIXED_PASSWORD = "merilado";
 
-  <script>
+      // =========================
+      // Show Toast
+      // =========================
+      function showToast(message) {
+        const copied = document.getElementById("copied");
 
-    const API = "https://image-url-3vpe.onrender.com/api/images";
+        copied.innerText = message;
+        copied.style.display = "block";
 
-    // =========================
-    // Show Toast
-    // =========================
-    function showToast(message){
-      const copied = document.getElementById("copied");
-
-      copied.innerText = message;
-      copied.style.display = "block";
-
-      setTimeout(() => {
-        copied.style.display = "none";
-      }, 2000);
-    }
-
-    // =========================
-    // Upload Image
-    // =========================
-    async function uploadImage(){
-
-      const title = document.getElementById("title").value;
-      const image = document.getElementById("image").files[0];
-
-      if(!image){
-        return alert("Please select image");
+        setTimeout(() => {
+          copied.style.display = "none";
+        }, 2000);
       }
 
-      const formData = new FormData();
+      // =========================
+      // Upload Image
+      // =========================
+      async function uploadImage() {
+        const title = document.getElementById("title").value;
+        const image = document.getElementById("image").files[0];
 
-      formData.append("title", title);
-      formData.append("image", image);
-
-      try{
-
-        const response = await fetch(`${API}/upload`,{
-          method:"POST",
-          body:formData
-        });
-
-        const data = await response.json();
-
-        if(data.success){
-
-          showToast("Image Uploaded");
-
-          document.getElementById("title").value = "";
-          document.getElementById("image").value = "";
-
-          getImages();
-
-        }else{
-          alert(data.message);
+        if (!image) {
+          return alert("Please select image");
         }
 
-      }catch(error){
-        console.log(error);
+        const formData = new FormData();
+
+        formData.append("title", title);
+        formData.append("image", image);
+
+        try {
+          const response = await fetch(`${API}/upload`, {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            showToast("Image Uploaded");
+
+            document.getElementById("title").value = "";
+            document.getElementById("image").value = "";
+
+            getImages();
+          } else {
+            alert(data.message);
+          }
+        } catch (error) {
+          console.log(error);
+        }
       }
-    }
 
-    // =========================
-    // Get All Images
-    // =========================
-    async function getImages(){
+      // =========================
+      // Get All Images
+      // =========================
+      async function getImages() {
+        try {
+          const response = await fetch(API);
 
-      try{
+          const data = await response.json();
 
-        const response = await fetch(API);
+          const imagesDiv = document.getElementById("images");
 
-        const data = await response.json();
+          imagesDiv.innerHTML = "";
 
-        const imagesDiv = document.getElementById("images");
-
-        imagesDiv.innerHTML = "";
-
-        data.data.forEach((item) => {
-
-          imagesDiv.innerHTML += `
+          data.data.forEach((item) => {
+            imagesDiv.innerHTML += `
           
             <div class="card">
 
@@ -254,81 +255,85 @@
             </div>
           
           `;
-        });
-
-      }catch(error){
-        console.log(error);
+          });
+        } catch (error) {
+          console.log(error);
+        }
       }
-    }
 
-    // =========================
-    // Copy URL
-    // =========================
-    async function copyUrl(url){
+      // =========================
+      // Copy URL
+      // =========================
+      async function copyUrl(url) {
+        await navigator.clipboard.writeText(url);
 
-      await navigator.clipboard.writeText(url);
+        showToast("Image URL Copied");
+      }
 
-      showToast("Image URL Copied");
-    }
+      // =========================
+      // Download Image
+      // =========================
+      async function downloadImage(id) {
+        try {
+          const response = await fetch(`${API}/download/${id}`);
 
-    // =========================
-    // Download Image
-    // =========================
-    async function downloadImage(id){
+          const data = await response.json();
 
-      try{
+          if (data.success) {
+            window.open(data.downloadUrl, "_blank");
 
-        const response = await fetch(`${API}/download/${id}`);
+            showToast("Download Count Updated");
 
-        const data = await response.json();
+            getImages();
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      }
 
-        if(data.success){
+      // =========================
+      // Delete Image
+      // =========================
+      async function deleteImage(id) {
+        const confirmDelete = confirm("Delete this image ?");
 
-          window.open(data.downloadUrl, "_blank");
+        if (!confirmDelete) return;
 
-          showToast("Download Count Updated");
+        try {
+          const response = await fetch(`${API}/${id}`, {
+            method: "DELETE",
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            showToast("Image Deleted");
+
+            getImages();
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      }
+
+      function checkPassword() {
+        const password = document.getElementById("accessPassword").value;
+
+        if (password === FIXED_PASSWORD) {
+          showToast("Access Granted");
+
+          document.getElementById("images").style.display = "grid";
 
           getImages();
+        } else {
+          alert("Wrong Password");
+
+          document.getElementById("images").style.display = "none";
         }
-
-      }catch(error){
-        console.log(error);
       }
-    }
 
-    // =========================
-    // Delete Image
-    // =========================
-    async function deleteImage(id){
-
-      const confirmDelete = confirm("Delete this image ?");
-
-      if(!confirmDelete) return;
-
-      try{
-
-        const response = await fetch(`${API}/${id}`,{
-          method:"DELETE"
-        });
-
-        const data = await response.json();
-
-        if(data.success){
-
-          showToast("Image Deleted");
-
-          getImages();
-        }
-
-      }catch(error){
-        console.log(error);
-      }
-    }
-
-    // Initial Load
-    getImages();
-
-  </script>
-
-</body>
+      // Initial Load
+      //getImages();
+    </script>
+  </body>
 </html>
